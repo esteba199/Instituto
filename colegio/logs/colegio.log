@@ -1516,3 +1516,25 @@ Consider defining a bean of type 'org.springframework.security.config.annotation
 2025-12-10 14:17:29 - Initializing Spring DispatcherServlet 'dispatcherServlet'
 2025-12-10 14:17:29 - Initializing Servlet 'dispatcherServlet'
 2025-12-10 14:17:29 - Completed initialization in 1 ms
+2025-12-10 14:51:06 - Starting ColegioApplication using Java 17.0.16 on DESKTOP-HCT2QIN with PID 18560 (D:\Instituto\colegio\target\classes started by daw in D:\Instituto\colegio)
+2025-12-10 14:51:06 - Running with Spring Boot v2.7.0, Spring v5.3.20
+2025-12-10 14:51:06 - No active profile set, falling back to 1 default profile: "default"
+2025-12-10 14:51:07 - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-12-10 14:51:07 - Finished Spring Data repository scanning in 63 ms. Found 2 JPA repository interfaces.
+2025-12-10 14:51:07 - Tomcat initialized with port(s): 8080 (http)
+2025-12-10 14:51:07 - Starting service [Tomcat]
+2025-12-10 14:51:07 - Starting Servlet engine: [Apache Tomcat/9.0.63]
+2025-12-10 14:51:08 - Initializing Spring embedded WebApplicationContext
+2025-12-10 14:51:08 - Root WebApplicationContext: initialization completed in 1513 ms
+2025-12-10 14:51:08 - HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-12-10 14:51:08 - HHH000412: Hibernate ORM core version 5.6.9.Final
+2025-12-10 14:51:08 - HCANN000001: Hibernate Commons Annotations {5.1.2.Final}
+2025-12-10 14:51:08 - HikariPool-1 - Starting...
+2025-12-10 14:51:08 - HikariPool-1 - Start completed.
+2025-12-10 14:51:08 - HHH000400: Using dialect: org.hibernate.dialect.MySQL8Dialect
+2025-12-10 14:51:09 - HHH000490: Using JtaPlatform implementation: [org.hibernate.engine.transaction.jta.platform.internal.NoJtaPlatform]
+2025-12-10 14:51:09 - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-12-10 14:51:09 - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-12-10 14:51:10 - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@542754be, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@af57949, org.springframework.security.web.context.SecurityContextPersistenceFilter@6f69b0ba, org.springframework.security.web.header.HeaderWriterFilter@498b697, org.springframework.security.web.authentication.logout.LogoutFilter@14b4ce6f, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@64eb14da, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@25a52a60, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@f833223, org.springframework.security.web.session.SessionManagementFilter@4a68cbc5, org.springframework.security.web.access.ExceptionTranslationFilter@2a2b3aff, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@2ad6895a]
+2025-12-10 14:51:11 - Tomcat started on port(s): 8080 (http) with context path ''
+2025-12-10 14:51:11 - Started ColegioApplication in 4.974 seconds (JVM running for 5.563)
