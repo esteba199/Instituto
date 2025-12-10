@@ -7,12 +7,13 @@ import com.instituto.colegio.repository.CursoRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import javax.validation.Valid;
+import javax.validation.Valid;  // CAMBIADO: javax en lugar de jakarta
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -43,7 +44,7 @@ public class AlumnoController {
         if (buscar != null && !buscar.isEmpty()) {
             List<Alumno> alumnos = alumnoRepository
                 .findByNombreContainingIgnoreCaseOrApellidoContainingIgnoreCase(buscar, buscar);
-            alumnosPage = new org.springframework.data.domain.PageImpl<>(
+            alumnosPage = new PageImpl<>(
                 alumnos.subList(
                     Math.min(page * size, alumnos.size()),
                     Math.min((page + 1) * size, alumnos.size())
@@ -69,45 +70,62 @@ public class AlumnoController {
     @GetMapping("/nuevo")
     public String mostrarFormularioNuevo(Model model) {
         model.addAttribute("alumno", new Alumno());
-        model.addAttribute("cursos", cursoRepository.findByActivoTrueAndNombreContaining(""));
+        // CAMBIO: Usar findByActivoTrue() en lugar de findByActivoTrueAndNombreContaining("")
+        model.addAttribute("cursos", cursoRepository.findByActivoTrue());
         return "alumnos/nuevo";
     }
     
-    // POST /alumnos/crear - Procesar creación
     @PostMapping("/crear")
     public String crearAlumno(@Valid @ModelAttribute Alumno alumno,
                             BindingResult result,
-                            @RequestParam Long cursoId,
+                            @RequestParam("cursoId") Long cursoId,
                             RedirectAttributes redirectAttributes,
                             Model model) {
         
+        System.out.println("=== DEBUG: Iniciando creación de alumno ===");
+        System.out.println("Nombre: " + alumno.getNombre());
+        System.out.println("Apellido: " + alumno.getApellido());
+        System.out.println("DNI: " + alumno.getDni());
+        System.out.println("Curso ID: " + cursoId);
+        
         if (result.hasErrors()) {
-            model.addAttribute("cursos", cursoRepository.findByActivoTrueAndNombreContaining(""));
+            System.out.println("=== DEBUG: Errores de validación ===");
+            result.getAllErrors().forEach(error -> System.out.println(error.getDefaultMessage()));
+            model.addAttribute("cursos", cursoRepository.findByActivoTrue());
             return "alumnos/nuevo";
         }
         
         // Verificar si ya existe un alumno con el mismo DNI
         Optional<Alumno> alumnoExistente = alumnoRepository.buscarPorDni(alumno.getDni());
         if (alumnoExistente.isPresent()) {
+            System.out.println("=== DEBUG: DNI ya existe ===");
             result.rejectValue("dni", "error.alumno", "Ya existe un alumno con este DNI");
-            model.addAttribute("cursos", cursoRepository.findByActivoTrueAndNombreContaining(""));
+            model.addAttribute("cursos", cursoRepository.findByActivoTrue());
             return "alumnos/nuevo";
         }
         
         // Asignar curso
         Optional<Curso> curso = cursoRepository.findById(cursoId);
         if (curso.isEmpty()) {
+            System.out.println("=== DEBUG: Curso no encontrado ===");
             result.rejectValue("curso", "error.alumno", "Curso no válido");
-            model.addAttribute("cursos", cursoRepository.findByActivoTrueAndNombreContaining(""));
+            model.addAttribute("cursos", cursoRepository.findByActivoTrue());
             return "alumnos/nuevo";
         }
         
         alumno.setCurso(curso.get());
         alumno.setActivo(true);
-        alumnoRepository.save(alumno);
         
-        // Log de creación
-        System.out.println("Alumno creado: " + alumno.getNombreCompleto() + " - DNI: " + alumno.getDni());
+        System.out.println("=== DEBUG: Intentando guardar alumno ===");
+        System.out.println("Alumno a guardar: " + alumno);
+        
+        try {
+            alumnoRepository.save(alumno);
+            System.out.println("=== DEBUG: Alumno guardado exitosamente ===");
+        } catch (Exception e) {
+            System.out.println("=== DEBUG: Error al guardar ===");
+            e.printStackTrace();
+        }
         
         redirectAttributes.addFlashAttribute("mensaje", "Alumno creado exitosamente");
         redirectAttributes.addFlashAttribute("tipoMensaje", "success");
@@ -124,7 +142,8 @@ public class AlumnoController {
         }
         
         model.addAttribute("alumno", alumno.get());
-        model.addAttribute("cursos", cursoRepository.findByActivoTrueAndNombreContaining(""));
+        // CAMBIO: Usar findByActivoTrue()
+        model.addAttribute("cursos", cursoRepository.findByActivoTrue());
         
         return "alumnos/editar";
     }
@@ -133,12 +152,13 @@ public class AlumnoController {
     @PostMapping("/modificar")
     public String modificarAlumno(@Valid @ModelAttribute Alumno alumno,
                                 BindingResult result,
-                                @RequestParam Long cursoId,
+                                @RequestParam("cursoId") Long cursoId,  // Agregar nombre explícito
                                 RedirectAttributes redirectAttributes,
                                 Model model) {
         
         if (result.hasErrors()) {
-            model.addAttribute("cursos", cursoRepository.findByActivoTrueAndNombreContaining(""));
+            // CAMBIO: Usar findByActivoTrue()
+            model.addAttribute("cursos", cursoRepository.findByActivoTrue());
             return "alumnos/editar";
         }
         
@@ -146,7 +166,8 @@ public class AlumnoController {
         Optional<Curso> curso = cursoRepository.findById(cursoId);
         if (curso.isEmpty()) {
             result.rejectValue("curso", "error.alumno", "Curso no válido");
-            model.addAttribute("cursos", cursoRepository.findByActivoTrueAndNombreContaining(""));
+            // CAMBIO: Usar findByActivoTrue()
+            model.addAttribute("cursos", cursoRepository.findByActivoTrue());
             return "alumnos/editar";
         }
         
@@ -162,21 +183,46 @@ public class AlumnoController {
         return "redirect:/alumnos";
     }
     
-    // GET /alumnos/eliminar/{id} - Eliminar con confirmación
-    @GetMapping("/eliminar/{id}")
+   @GetMapping("/eliminar/{id}")
     public String eliminarAlumno(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        System.out.println("=== DEBUG ELIMINAR ===");
+        System.out.println("ID recibido: " + id);
+        
         Optional<Alumno> alumno = alumnoRepository.findById(id);
+        
         if (alumno.isPresent()) {
             Alumno a = alumno.get();
+            System.out.println("Alumno encontrado: " + a.getId() + " - " + a.getNombreCompleto());
+            System.out.println("Estado actual: " + a.isActivo());
+            
             a.setActivo(false); // Eliminación lógica
-            alumnoRepository.save(a);
             
-            // Log de eliminación
-            System.out.println("Alumno eliminado (lógico): " + a.getId() + " - " + a.getNombreCompleto());
-            
-            redirectAttributes.addFlashAttribute("mensaje", "Alumno eliminado exitosamente");
-            redirectAttributes.addFlashAttribute("tipoMensaje", "success");
+            try {
+                alumnoRepository.save(a);
+                System.out.println("Alumno marcado como inactivo");
+                System.out.println("Nuevo estado: " + a.isActivo());
+                
+                // Verifica que se guardó
+                Optional<Alumno> verificar = alumnoRepository.findById(id);
+                if (verificar.isPresent()) {
+                    System.out.println("Verificación - Estado en BD: " + verificar.get().isActivo());
+                }
+                
+                redirectAttributes.addFlashAttribute("mensaje", "Alumno eliminado exitosamente");
+                redirectAttributes.addFlashAttribute("tipoMensaje", "success");
+                
+            } catch (Exception e) {
+                System.out.println("Error al guardar: " + e.getMessage());
+                e.printStackTrace();
+                redirectAttributes.addFlashAttribute("mensaje", "Error al eliminar alumno");
+                redirectAttributes.addFlashAttribute("tipoMensaje", "error");
+            }
+        } else {
+            System.out.println("Alumno no encontrado con ID: " + id);
+            redirectAttributes.addFlashAttribute("mensaje", "Alumno no encontrado");
+            redirectAttributes.addFlashAttribute("tipoMensaje", "error");
         }
+        
         return "redirect:/alumnos";
     }
     

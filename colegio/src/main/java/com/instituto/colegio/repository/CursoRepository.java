@@ -15,7 +15,9 @@ public interface CursoRepository extends JpaRepository<Curso, Long> {
     
     // 1. Métodos con nomenclatura Spring Data
     List<Curso> findByNombreContainingIgnoreCase(String nombre);
-    List<Curso> findByActivoTrueAndNombreContaining(String nombre);
+    
+    // CORRECCIÓN: Cambiar este método - ELIMINA el duplicado de abajo
+    List<Curso> findByActivoTrueAndNombreContainingIgnoreCase(String nombre);
     
     // 2. Método con ordenación
     List<Curso> findByOrderByNombreAsc();
@@ -39,4 +41,7 @@ public interface CursoRepository extends JpaRepository<Curso, Long> {
     
     @Query("SELECT c FROM Curso c WHERE c.aulaAsignada = :aula")
     List<Curso> buscarPorAula(@Param("aula") String aula);
+    
+    // NUEVO: Método para obtener todos los cursos activos
+    List<Curso> findByActivoTrue();
 }

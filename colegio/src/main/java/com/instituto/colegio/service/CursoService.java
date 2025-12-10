@@ -52,7 +52,7 @@ public class CursoService {
     }
     
     public List<Curso> findActiveCursos() {
-        return cursoRepository.findByActivoTrueAndNombreContaining("");
+        return cursoRepository.findByActivoTrueAndNombreContainingIgnoreCase("");
     }
     
     public List<Curso> findAllOrderedByName() {

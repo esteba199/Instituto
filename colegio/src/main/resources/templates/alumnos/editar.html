@@ -11,36 +11,47 @@
     <div class="container mt-4">
         <h2>Editar Alumno</h2>
         
+        <!-- IMPORTANTE: Agregar campo oculto para el ID -->
         <form th:action="@{/alumnos/modificar}" th:object="${alumno}" method="post">
             <input type="hidden" th:field="*{id}">
             
             <div class="mb-3">
                 <label>Nombre:</label>
                 <input type="text" th:field="*{nombre}" class="form-control" required>
+                <div th:if="${#fields.hasErrors('nombre')}" class="text-danger">
+                    <span th:errors="*{nombre}"></span>
+                </div>
             </div>
             
             <div class="mb-3">
                 <label>Apellido:</label>
                 <input type="text" th:field="*{apellido}" class="form-control" required>
+                <div th:if="${#fields.hasErrors('apellido')}" class="text-danger">
+                    <span th:errors="*{apellido}"></span>
+                </div>
             </div>
             
             <div class="mb-3">
                 <label>DNI:</label>
                 <input type="text" th:field="*{dni}" class="form-control" required>
+                <div th:if="${#fields.hasErrors('dni')}" class="text-danger">
+                    <span th:errors="*{dni}"></span>
+                </div>
             </div>
-            
-            <div class="mb-3">
-                <label>Email:</label>
-                <input type="email" th:field="*{email}" class="form-control">
-            </div>
-            
+                       
+            <!-- Campo cursoId -->
             <div class="mb-3">
                 <label>Curso:</label>
-                <select th:field="*{curso.id}" class="form-control">
+                <select name="cursoId" class="form-control" required>
+                    <option value="">Seleccione un curso</option>
                     <option th:each="curso : ${cursos}" 
                             th:value="${curso.id}" 
+                            th:selected="${alumno.curso != null and alumno.curso.id == curso.id}"
                             th:text="${curso.nombre}"></option>
                 </select>
+                <div class="text-danger" th:if="${#fields.hasErrors('curso')}">
+                    <span th:errors="*{curso}"></span>
+                </div>
             </div>
             
             <button type="submit" class="btn btn-primary">Actualizar</button>

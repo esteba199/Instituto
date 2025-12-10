@@ -40,4 +40,5 @@ public interface AlumnoRepository extends JpaRepository<Alumno, Long> {
     Optional<Alumno> buscarPorDni(@Param("dni") String dni);
     
     List<Alumno> findByFechaNacimientoBetween(LocalDate inicio, LocalDate fin);
+
 }
